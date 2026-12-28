@@ -199,7 +199,11 @@ function createRenderer(canvas){
     wordmark(cx,cy+86*k+lift,104*k,type*.94,'#e2eaf4');trackedText('HARNESS',cx,cy+111*k+lift,9.5*k,3*k,type*.8);
   }
   function draw(playbackTime){
-    const t=playbackTime*referenceDuration/duration,k=Math.min(width/1000,height/562.5),cx=width*.5,cy=height*.5;
+    const t=playbackTime*referenceDuration/duration,cx=width*.5,cy=height*.5;
+    // Portrait phones need a larger focal mark than the desktop composition.
+    // Scale the workstation, morph and whale together to keep the handoff continuous.
+    const portraitPhone=width<=600 && height>width;
+    const k=Math.min(width/1000,height/562.5)*(portraitPhone?2.2:1);
     // The drawing still flows straight into the morph; final fade timing stays fixed.
     const phaseTime=t<morphStart?t:t+(originalMorphStart-morphStart);
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);background(t);pointField(phaseTime,cx,cy,k);

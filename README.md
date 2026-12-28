@@ -11,7 +11,7 @@ Package: `@bilbillm/dsh-startup-animation`. Component: `bilbillm-startup-animati
 
 ## Install in Desktop
 
-Requires DeepSeek Harness **0.2.1-rc.3 or later in the 0.2.x line**.
+Requires DeepSeek Harness **0.2.1-rc.3 through 0.4.x (including 0.4.0-rc.1)**.
 
 1. Download `dsh-startup-animation.tgz` from [Releases](https://github.com/bilbillm/dsh-steam-startup-animation/releases/latest).
 2. Open Desktop's **Plugins** page, choose **Add plugin**, and enter the local tarball path (or its release download URL).

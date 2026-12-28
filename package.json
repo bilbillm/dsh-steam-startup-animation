@@ -1,6 +1,6 @@
 {
   "name": "@bilbillm/dsh-startup-animation",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Steam 大屏幕风格的 DeepSeek Harness 开屏动画：6 秒终端工作站到鲸鱼的流畅过渡，支持原版启动音效、音量设置、预览和 Esc 跳过。",
   "type": "module",
   "main": "lib/index.js",
@@ -17,8 +17,8 @@
     "bundle": {"patch": "./cordis.patch.yml"},
     "client": {"platform": "web", "inject": ["@deepseek-ai/dsh-client-ui-plugin-manager"]}
   },
-  "engines": {"node": ">=22", "dsh": ">=0.2.1-rc.3 <0.3.0-0 || >=0.2.1 <0.3.0"},
-  "peerDependencies": {"react": "^18.2.0"},
+  "engines": {"node": ">=22", "dsh": ">=0.2.1-rc.3 <0.5.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0"},
+  "peerDependencies": {"react": "^18.2.0 || ^19.0.0"},
   "peerDependenciesMeta": {"react": {"optional": true}},
   "scripts": {
     "build": "node scripts/build.mjs",

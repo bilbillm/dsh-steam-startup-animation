@@ -2,7 +2,7 @@ const {createElement:h,useState}=require('react');
 const PAGE_STATE=Symbol.for('bilbillm.dsh-startup-animation.page');
 const isChinese=()=>/^zh/i.test(document.documentElement.lang || navigator.language || '');
 const text=(zh,en)=>isChinese()?zh:en;
-const desktop=()=>location.protocol==='dsh-app:' || Boolean(window.dshDesktop?.window);
+const desktop=()=>isDesktopApp(location.protocol,location.hostname,window.dshDesktop,window.dshDesktopBoot);
 
 /** Only this document's preferences; unavailable storage never blocks startup. */
 function storage(){try{return window.localStorage;}catch{return {getItem:()=>null,setItem:()=>{}};}}
@@ -13,7 +13,7 @@ function mountOverlay(preferences,onDone=()=>{}) {
   root.setAttribute('role','dialog');
   root.setAttribute('aria-modal','true');
   root.setAttribute('aria-label',text('DeepSeek Harness 开屏动画','DeepSeek Harness startup animation'));
-  root.style.cssText='position:fixed;inset:0;z-index:2147483000;isolation:isolate;background:#030609;overflow:hidden;color:#c7d5e7;font-family:system-ui,sans-serif;outline:none;';
+  root.style.cssText='position:fixed;inset:0;max-width:none!important;max-height:none!important;z-index:2147483000;isolation:isolate;background:#030609;overflow:hidden;color:#c7d5e7;font-family:system-ui,sans-serif;outline:none;';
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
   canvas.style.cssText='display:block;width:100%;height:100%;';
@@ -24,16 +24,19 @@ function mountOverlay(preferences,onDone=()=>{}) {
   const skipButton=button(text('跳过  Esc','Skip  Esc'));
   controls.append(soundButton,skipButton);root.append(canvas,controls);
   const previousFocus=document.activeElement;
-  // Isolate keyboard focus while the six-second overlay covers the app.
-  const siblings=[...document.body.children].filter(el=>el instanceof HTMLElement);
-  const inertBefore=siblings.map(el=>[el,el.inert]);
-  for(const [el]of inertBefore)el.inert=true;
+  // Host dialogs manage inert themselves. Mutating their siblings here can
+  // leave the application inert after a nested onboarding dialog closes.
+  const keepFocus=event=>{
+    if(!root.contains(event.target) && !root.closest('[inert]'))skipButton.focus({preventScroll:true});
+  };
+  document.addEventListener('focusin',keepFocus,true);
   document.body.append(root);skipButton.focus({preventScroll:true});
   let stopped=false,animation;
   const finish=()=>{
     if(stopped)return;stopped=true;
     animation?.dispose();document.removeEventListener('keydown',onKey,true);
-    root.remove();for(const[el,inert]of inertBefore)if(el.isConnected)el.inert=inert;
+    document.removeEventListener('focusin',keepFocus,true);
+    root.remove();
     if(previousFocus instanceof HTMLElement && previousFocus.isConnected)previousFocus.focus({preventScroll:true});
     onDone();
   };
@@ -56,6 +59,7 @@ function apply(ctx) {
   const state=window[PAGE_STATE] || (window[PAGE_STATE]={seen:false,stop:null});
   const playPreview=()=>{state.stop?.();state.stop=mountOverlay(readPreferences(storage()),()=>{state.stop=null;});};
   ctx.effect(()=>{
+    if(window.top!==window.self)return;
     const preferences=readPreferences(storage());
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     if(shouldAutoPlay(preferences,{desktop:desktop(),reducedMotion:reduced.matches,seen:state.seen})){

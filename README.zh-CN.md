@@ -11,7 +11,7 @@
 
 ## 桌面端安装
 
-需要 DeepSeek Harness **0.2.1-rc.3 或更新的 0.2.x 版本**。
+需要 DeepSeek Harness **0.2.1-rc.3 至 0.4.x（含 0.4.0-rc.1）**。
 
 1. 从 [Releases](https://github.com/bilbillm/dsh-steam-startup-animation/releases/latest) 下载 `dsh-startup-animation.tgz`。
 2. 打开桌面端的**插件管理 → 添加插件**，输入本地压缩包路径，或 Release 下载地址。

@@ -22,6 +22,11 @@ export function writePreferences(storage,value) {
   return preferences;
 }
 
+export function isDesktopApp(protocol,host,bridge,boot) {
+  return protocol==='dsh-app:' || Boolean(bridge?.window) ||
+    (host==='app' && typeof boot?.ready==='function');
+}
+
 export function shouldAutoPlay(preferences,{desktop,reducedMotion,seen}) {
   return preferences.enabled && (!preferences.desktopOnly || desktop) && !reducedMotion && !seen;
 }
